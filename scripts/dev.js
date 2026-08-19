@@ -1,4 +1,5 @@
 const { spawn, execSync } = require("child_process");
+const path = require("path");
 
 // 1. Port cleanup logic
 try {
@@ -39,13 +40,33 @@ try {
   console.log("📡 [Cleanup] Note: Port 3000 check skipped.");
 }
 
-// 2. Spawn Next.js development server
-console.log("🚀 Starting Next.js development server...");
+// 2. Spawn Express backend server (from ../server/server.js)
+const backendPath = path.resolve(__dirname, "../../server/server.js");
+console.log(`🚀 Starting Express backend server... (${backendPath})`);
+
+const backend = spawn("node", [backendPath], {
+  stdio: "inherit",
+  shell: false,
+});
+
+backend.on("error", (err) => {
+  console.error("❌ Backend server failed to start:", err.message);
+});
+
+// 3. Spawn Next.js development server
+console.log("🚀 Starting Next.js development server on port 3000...");
 const nextDev = spawn("node", ["node_modules/next/dist/bin/next", "dev"], {
   stdio: "inherit",
   shell: true,
 });
 
 nextDev.on("close", (code) => {
+  backend.kill();
   process.exit(code);
+});
+
+process.on("SIGINT", () => {
+  backend.kill();
+  nextDev.kill();
+  process.exit(0);
 });
