@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
 import BeforeAfter from "@/components/BeforeAfter";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -122,54 +123,7 @@ export default function Home() {
       }
     );
 
-    // 6. Services Cards Scroll Trigger & Image Parallax
-    const serviceCards = gsap.utils.toArray(".service-card");
-    serviceCards.forEach((card) => {
-      const bgNumber = card.querySelector(".service-number");
-      const imgContainer = card.querySelector(".service-img-container");
-      const parallaxImg = card.querySelector(".service-parallax-image");
-      const contentItems = card.querySelectorAll(".service-content > *");
 
-      // Slide card components in
-      const cardTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: card,
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      });
-
-      cardTl
-        .fromTo(bgNumber, { opacity: 0, scale: 0.7, y: 60 }, { opacity: 1, scale: 1, y: 0, duration: 1.4, ease: "power2.out" })
-        .fromTo(imgContainer, { opacity: 0, y: 100 }, { opacity: 1, y: 0, duration: 1.4, ease: "power3.out" }, "-=1.0")
-        .fromTo(contentItems, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1, stagger: 0.15, ease: "power2.out" }, "-=0.9");
-
-      // Card image vertical scroll parallax effect inside wrapper
-      if (parallaxImg) {
-        gsap.fromTo(
-          parallaxImg,
-          { yPercent: -10 },
-          {
-            yPercent: 10,
-            ease: "none",
-            scrollTrigger: {
-              trigger: card,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true,
-            },
-          }
-        );
-      }
-    });
-
-    // 7. Infinite Luxury Brands Ticker scrolling track
-    gsap.to(".brands-ticker-track", {
-      xPercent: -50,
-      ease: "none",
-      duration: 25,
-      repeat: -1,
-    });
 
     // 8. Studio Section Scroll Trigger
     const studioTl = gsap.timeline({
@@ -306,93 +260,197 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Asymmetric Services Section */}
-      <section className="py-24 bg-secondary">
-        <div className="container mx-auto px-6 md:px-12">
-          <div className="text-center mb-32">
-            <p className="text-accent sub-tracking text-xs font-bold mb-4">Curated Experiences</p>
-            <h2 className="text-5xl md:text-7xl editorial-text text-dark">Signature Services</h2>
-          </div>
+      {/* Editorial Signature Services Section */}
+      <section className="py-24 md:py-32 bg-secondary/60 relative overflow-hidden">
+        {/* Subtle Luxury Gradient Background Glow */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent pointer-events-none" />
 
-          <div className="space-y-32">
+        <div className="container mx-auto px-6 md:px-12 relative z-10">
+          {/* Header */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.6 }}
+            className="text-center max-w-3xl mx-auto mb-12 md:mb-16"
+          >
+            <span className="text-accent sub-tracking text-xs font-bold uppercase tracking-widest block mb-3">
+              CURATED EXPERIENCES
+            </span>
+            <h2 className="text-5xl md:text-7xl editorial-text text-dark font-heading">
+              Signature Services
+            </h2>
+            <p className="text-base md:text-lg font-light text-gray-600 leading-relaxed mt-4">
+              Bespoke beauty experiences, thoughtfully tailored to every occasion, every feature, and every version of you.
+            </p>
+          </motion.div>
+
+          {/* Cards Grid: 3 Editorial Cards in 1 Horizontal Row */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10 items-stretch">
             {[
               {
                 id: "01",
-                title: "Bridal Couture",
-                desc: "An immaculate, enduring application designed to photograph beautifully while remaining flawless in person. We focus on radiant skin and timeless elegance.",
-                align: "left",
-                image: "/images/whatsapp_image_2026_06_02_2_44_58_pm.jpeg"
+                title: "Bridal Artistry",
+                desc: "A timeless, personalized bridal look designed to make you feel confident, radiant, and completely yourself.",
+                cta: "Explore Bridal",
+                href: "/services",
+                image: "/images/whatsapp_image_2026_06_02_2_44_58_pm.jpeg",
+                aspect: "aspect-[3/4]",
+                imgPosition: "object-top"
               },
               {
                 id: "02",
-                title: "Editorial & Runway",
-                desc: "Avant-garde precision for high-fashion photography. Bold pigments, architectural contouring, and striking conceptual designs.",
-                align: "right",
-                image: "/images/makeup.png"
+                title: "Signature Glam",
+                desc: "From soft elegance to statement glamour, expertly crafted looks for your most memorable moments.",
+                cta: "Explore Glam",
+                href: "/services",
+                image: "/images/makeup.png",
+                aspect: "aspect-[4/5]",
+                imgPosition: "object-center"
+              },
+              {
+                id: "03",
+                title: "Hair Styling",
+                desc: "Polished, effortless, and beautifully balanced styling created to complement your complete look.",
+                cta: "Explore Styling",
+                href: "/services",
+                image: "/images/whatsapp_image_2026_06_02_2_57_52_pm.jpeg",
+                aspect: "aspect-[4/5]",
+                imgPosition: "object-top"
               }
-            ].map((service) => (
-              <div
+            ].map((service, idx) => (
+              <motion.div
                 key={service.id}
-                className={`service-card flex flex-col ${service.align === 'right' ? 'lg:flex-row-reverse' : 'lg:flex-row'} items-center gap-16 relative`}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-30px" }}
+                transition={{ duration: 0.6, delay: idx * 0.12 }}
+                className="group relative bg-white/90 border border-primary/20 hover:border-accent/40 rounded-2xl overflow-hidden p-6 md:p-7 flex flex-col justify-between transition-all duration-500 shadow-sm hover:shadow-xl hover:-translate-y-1"
               >
-                {/* Giant background number */}
-                <div className="service-number absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 text-[250px] md:text-[400px] editorial-text text-black/[0.03] select-none pointer-events-none -z-10">
-                  {service.id}
-                </div>
-
-                <div className="w-full lg:w-[40%]">
-                  <div className="service-img-container aspect-[4/5] max-w-[400px] mx-auto bg-gray-200 relative overflow-hidden rounded-sm">
+                <div>
+                  {/* Service Image Container (~70% of card height area) */}
+                  <div className={`relative w-full ${service.aspect} rounded-xl overflow-hidden mb-6 bg-gray-100`}>
                     <Image
                       src={service.image}
                       alt={service.title}
                       fill
-                      className="object-cover object-top scale-110 service-parallax-image"
-                      sizes="(max-width: 1024px) 100vw, 400px"
+                      className={`object-cover ${service.imgPosition} transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 400px"
                     />
-                    <div className="absolute inset-0 bg-primary/10 mix-blend-multiply" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-dark/40 via-dark/10 to-transparent opacity-40 group-hover:opacity-60 transition-opacity duration-500" />
+                    
+                    {/* Floating Service Number Badge */}
+                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full border border-primary/30 text-[11px] font-mono font-bold tracking-widest text-accent shadow-sm">
+                      {service.id}
+                    </div>
                   </div>
-                </div>
 
-                <div className="service-content w-full lg:w-1/2 flex flex-col justify-center">
-                  <h3 className="text-4xl md:text-6xl editorial-text text-dark mb-6">{service.title}</h3>
-                  <p className="text-gray-500 font-light text-lg leading-relaxed mb-10 max-w-md">
+                  {/* Card Content */}
+                  <h3 className="text-2xl lg:text-3xl font-heading text-dark mb-3 group-hover:text-accent transition-colors duration-300">
+                    {service.title}
+                  </h3>
+                  <p className="text-sm font-light text-gray-600 leading-relaxed mb-6">
                     {service.desc}
                   </p>
-                  <Link href={`/services`} className="group flex items-center gap-4 border-b border-dark pb-2 w-max text-sm uppercase tracking-widest text-dark font-medium hover:border-primary hover:text-primary transition-all magnetic-btn">
-                    Explore Details <ArrowRight size={16} className="group-hover:translate-x-2 transition-transform" />
+                </div>
+
+                {/* Minimal CTA with Arrow */}
+                <div className="pt-4 border-t border-gray-100">
+                  <Link
+                    href={service.href}
+                    className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-widest text-dark group-hover:text-accent transition-colors duration-300"
+                  >
+                    <span>{service.cta}</span>
+                    <ArrowRight size={14} className="group-hover:translate-x-1.5 transition-transform duration-300 text-accent" />
                   </Link>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Before / After Slider Section */}
-      <section className="py-24 bg-white border-t border-secondary relative overflow-hidden">
-        <BeforeAfter />
-      </section>
+      {/* Transformation Showcase Section */}
+      <BeforeAfter />
 
-      {/* Premium Luxury Brands Showcase */}
-      <section className="py-16 bg-background border-t border-b border-secondary/40 overflow-hidden brands-section relative">
-        <div className="container mx-auto px-6 text-center mb-8">
-          <span className="text-accent sub-tracking text-[10px] font-semibold uppercase tracking-widest flex items-center justify-center gap-1.5">
-            <Sparkles size={10} /> ONLY THE FINEST BRANDS USED <Sparkles size={10} />
-          </span>
-        </div>
-        <div className="relative w-full overflow-hidden flex items-center">
-          <div className="flex gap-16 md:gap-24 whitespace-nowrap brands-ticker-track pr-16 md:pr-24">
-            {/* Repeat the list twice for infinite scroll effect */}
-            {["BISMILLAH BEAUTY", "M.A.C", "FENTY BEAUTY", "ESTÉE LAUDER", "TOM FORD", "CHARLOTTE TILBURY", "NARS"].map((brand, i) => (
-              <span key={i} className="text-2xl md:text-3xl font-heading text-dark/30 tracking-[0.2em] font-light uppercase hover:text-accent transition-colors duration-300 select-none">
-                {brand}
+      {/* Professional Makeup Kit & Brands Showcase */}
+      <section className="py-24 md:py-32 bg-secondary/50 border-t border-b border-[#E8B4B8]/20 relative overflow-hidden">
+        {/* Soft Decorative Ambient Background */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-primary/15 via-transparent to-transparent pointer-events-none" />
+
+        <div className="container mx-auto px-6 md:px-12 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            
+            {/* Left Side: Editorial Content */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.6 }}
+              className="lg:col-span-5 space-y-6"
+            >
+              <span className="text-accent sub-tracking text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                <Sparkles size={12} className="text-accent" />
+                INSIDE THE BEAUTY KIT
               </span>
-            ))}
-            {["BISMILLAH BEAUTY", "M.A.C", "FENTY BEAUTY", "ESTÉE LAUDER", "TOM FORD", "CHARLOTTE TILBURY", "NARS"].map((brand, i) => (
-              <span key={`dup-${i}`} className="text-2xl md:text-3xl font-heading text-dark/30 tracking-[0.2em] font-light uppercase hover:text-accent transition-colors duration-300 select-none">
-                {brand}
-              </span>
-            ))}
+
+              <h2 className="text-4xl md:text-6xl editorial-text text-dark font-heading leading-tight">
+                The Art Begins <br />
+                <span className="text-primary italic">With The Finest.</span>
+              </h2>
+
+              <p className="text-base md:text-lg font-light text-gray-600 leading-relaxed">
+                Every look is created using a carefully curated selection of professional beauty products, chosen for their performance, finish, and ability to enhance every unique feature.
+              </p>
+
+              {/* Refined Statement Badge & Decorative Accent */}
+              <div className="pt-6 border-t border-[#E8B4B8]/30 flex items-center gap-3">
+                <div className="w-8 h-[1px] bg-accent shrink-0" />
+                <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-[#A66D71] uppercase">
+                  CURATED FOR PERFORMANCE. CHOSEN FOR BEAUTY.
+                </span>
+              </div>
+            </motion.div>
+
+            {/* Right Side: Editorial Brands & Kit Grid */}
+            <div className="lg:col-span-7">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 md:gap-5">
+                {[
+                  { name: "M·A·C", type: "Pro Complexion & Prep", id: "01" },
+                  { name: "Fenty Beauty", type: "Radiant Skin Finish", id: "02" },
+                  { name: "Estée Lauder", type: "Long-Wear Perfection", id: "03" },
+                  { name: "Charlotte Tilbury", type: "Luxury Glow & Eyes", id: "04" },
+                  { name: "NARS", type: "Architectural Pigments", id: "05" },
+                  { name: "Tom Ford", type: "Couture Lips & Contour", id: "06" }
+                ].map((brand, idx) => (
+                  <motion.div
+                    key={brand.name}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-30px" }}
+                    transition={{ duration: 0.5, delay: idx * 0.08 }}
+                    className="group bg-white/90 border border-[#E8B4B8]/30 hover:border-accent/50 rounded-xl p-5 md:p-6 flex flex-col justify-between transition-all duration-500 shadow-sm hover:shadow-lg hover:-translate-y-1"
+                  >
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-[10px] font-mono text-[#A66D71] font-bold tracking-widest uppercase">
+                        PRO KIT {brand.id}
+                      </span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-accent/40 group-hover:bg-accent transition-colors" />
+                    </div>
+
+                    <div>
+                      <h3 className="text-xl md:text-2xl font-heading text-dark group-hover:text-accent transition-colors duration-300 mb-1">
+                        {brand.name}
+                      </h3>
+                      <p className="text-[11px] font-light text-gray-500 tracking-wide">
+                        {brand.type}
+                      </p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
           </div>
         </div>
       </section>

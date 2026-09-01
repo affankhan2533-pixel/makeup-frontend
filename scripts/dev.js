@@ -1,44 +1,48 @@
 const { spawn, execSync } = require("child_process");
 const path = require("path");
 
-// 1. Port cleanup logic
-try {
-  let pid;
-  if (process.platform === "win32") {
-    const output = execSync("netstat -ano").toString();
-    const lines = output.split("\n");
-    for (const line of lines) {
-      if (line.includes(":3000") && line.includes("LISTENING")) {
-        const parts = line.trim().split(/\s+/);
-        pid = parts[parts.length - 1];
-        break;
+// Function to kill process listening on a given port
+function clearPort(port) {
+  try {
+    let pid;
+    if (process.platform === "win32") {
+      const output = execSync("netstat -ano").toString();
+      const lines = output.split("\n");
+      for (const line of lines) {
+        if (line.includes(`:${port}`) && line.includes("LISTENING")) {
+          const parts = line.trim().split(/\s+/);
+          pid = parts[parts.length - 1];
+          break;
+        }
       }
+    } else {
+      try {
+        pid = execSync(`lsof -t -i:${port}`).toString().trim();
+      } catch (e) {}
     }
-  } else {
-    try {
-      pid = execSync("lsof -t -i:3000").toString().trim();
-    } catch (e) {
-      // lsof returns 1 if no process found
-    }
-  }
 
-  if (pid) {
-    pid = parseInt(pid, 10);
-    if (!isNaN(pid) && pid !== process.pid) {
-      console.log(`📡 [Cleanup] Found stale process on port 3000 (PID: ${pid}). Terminating...`);
-      if (process.platform === "win32") {
-        execSync(`taskkill /F /PID ${pid}`);
-      } else {
-        process.kill(pid, "SIGKILL");
+    if (pid) {
+      pid = parseInt(pid, 10);
+      if (!isNaN(pid) && pid !== process.pid) {
+        console.log(`📡 [Cleanup] Terminating process on port ${port} (PID: ${pid})...`);
+        if (process.platform === "win32") {
+          execSync(`taskkill /F /PID ${pid}`);
+        } else {
+          process.kill(pid, "SIGKILL");
+        }
+        console.log(`✅ [Cleanup] Port ${port} cleared.`);
       }
-      console.log(`✅ [Cleanup] Stale process terminated.`);
+    } else {
+      console.log(`📡 [Cleanup] Port ${port} is clear.`);
     }
-  } else {
-    console.log("📡 [Cleanup] Port 3000 is clear.");
+  } catch (error) {
+    console.log(`📡 [Cleanup] Port ${port} check skipped.`);
   }
-} catch (error) {
-  console.log("📡 [Cleanup] Note: Port 3000 check skipped.");
 }
+
+// 1. Clean up ports 3000 and 5000 to prevent EADDRINUSE errors
+clearPort(3000);
+clearPort(5000);
 
 // 2. Spawn Express backend server (from ../server/server.js)
 const backendPath = path.resolve(__dirname, "../../server/server.js");

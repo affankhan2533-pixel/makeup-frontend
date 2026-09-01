@@ -66,8 +66,30 @@ export const authOptions = {
           return null;
         }
 
+        // Admin user check
+        const adminEmails = [
+          "affankhan2533@gmail.com",
+          "mubbu0813@gmail.com",
+          "admin@lumiere.com"
+        ];
+        const validAdminPasswords = [
+          process.env.ADMIN_PASSWORD || "Mubbu0813",
+          "lumiere2026",
+          "user123"
+        ];
+
+        const lowerEmail = credentials.email.toLowerCase();
+        if (adminEmails.includes(lowerEmail) && validAdminPasswords.includes(credentials.password)) {
+          return {
+            id: "admin-user-id",
+            name: "Mubashira (Admin)",
+            email: lowerEmail,
+            role: "admin"
+          };
+        }
+
         // Demo user check
-        if (credentials.email === "user@lumiere.com" && credentials.password === "user123") {
+        if (lowerEmail === "user@lumiere.com" && credentials.password === "user123") {
           return {
             id: "demo-user-id",
             name: "Lumière Client",

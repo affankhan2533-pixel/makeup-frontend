@@ -26,6 +26,7 @@ export default function Footer() {
               <li><Link href="/services" className="hover:text-primary transition-colors">Services</Link></li>
               <li><Link href="/gallery" className="hover:text-primary transition-colors">Gallery</Link></li>
               <li><Link href="/achievements" className="hover:text-primary transition-colors">Achievements</Link></li>
+              <li><Link href="/admin" className="hover:text-primary transition-colors font-medium text-accent">Admin Portal ✦</Link></li>
             </ul>
           </div>
 

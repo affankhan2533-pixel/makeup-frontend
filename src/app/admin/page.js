@@ -94,7 +94,13 @@ export default function AdminDashboard() {
   const [checklistState, setChecklistState] = useState({});
   const [checklistCategory, setChecklistCategory] = useState("All");
 
-  const adminEmails = ["affankhan2533@gmail.com", "mubbu0813@gmail.com"];
+  // Direct Admin Credentials Login State
+  const [directEmail, setDirectEmail] = useState("admin@lumiere.com");
+  const [directPassword, setDirectPassword] = useState("");
+  const [directError, setDirectError] = useState("");
+  const [directLoading, setDirectLoading] = useState(false);
+
+  const adminEmails = ["affankhan2533@gmail.com", "mubbu0813@gmail.com", "admin@lumiere.com"];
 
   // Load Session verification and Checklist State
   useEffect(() => {
@@ -244,6 +250,30 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleDirectAdminLogin = async (e) => {
+    e.preventDefault();
+    setDirectLoading(true);
+    setDirectError("");
+    try {
+      const res = await signIn("credentials", {
+        redirect: false,
+        email: directEmail,
+        password: directPassword,
+      });
+      if (res?.error) {
+        setDirectError(res.error || "Invalid admin email or password.");
+      } else {
+        sessionStorage.setItem("lumiere_admin_authenticated", "true");
+        setPasswordVerified(true);
+      }
+    } catch (err) {
+      console.error(err);
+      setDirectError("Failed to authenticate admin session.");
+    } finally {
+      setDirectLoading(false);
+    }
+  };
+
   const handleAction = async (action, id) => {
     if (!confirm(`Are you sure you want to perform this action?`)) return;
     setActionLoading(true);
@@ -326,11 +356,11 @@ export default function AdminDashboard() {
     return `mailto:${inquiry.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
-  if (status === "loading" || (status === "authenticated" && loading && !data)) {
+  if (status === "loading") {
     return (
       <div className="min-h-screen bg-[#FFF8F5] flex items-center justify-center flex-col gap-4">
         <div className="w-12 h-12 border-2 border-[#E8B4B8]/25 border-t-[#E8B4B8] rounded-full animate-spin" />
-        <span className="text-xs uppercase tracking-widest text-[#E8B4B8] font-semibold animate-pulse">Loading Ledger...</span>
+        <span className="text-xs uppercase tracking-widest text-[#E8B4B8] font-semibold animate-pulse">Checking Authorization...</span>
       </div>
     );
   }
@@ -343,18 +373,68 @@ export default function AdminDashboard() {
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white/80 border border-[#E8B4B8]/30 p-10 rounded-3xl max-w-md w-full text-center relative z-10 shadow-xl backdrop-blur-md"
+          className="bg-white/90 border border-[#E8B4B8]/35 p-8 md:p-10 rounded-3xl max-w-md w-full text-center relative z-10 shadow-xl backdrop-blur-md"
         >
           <div className="w-16 h-16 bg-[#E8B4B8]/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-[#E8B4B8]/35">
             <Lock size={28} className="text-[#A66D71]" />
           </div>
-          <h2 className="text-3xl font-heading mb-3 tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-[#A66D71] to-[#D4A373]">Admin Ledger</h2>
-          <p className="text-sm font-light text-gray-600 mb-8 leading-relaxed">
-            Please log in with an administrator Google account to access bookings, inquiries, and customer activity logs.
+          <h2 className="text-3xl font-heading mb-2 tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-[#A66D71] to-[#D4A373]">Admin Ledger</h2>
+          <p className="text-xs font-light text-gray-600 mb-6 leading-relaxed">
+            Enter your admin credentials or sign in with an authorized Google account to access studio records.
           </p>
+
+          <form onSubmit={handleDirectAdminLogin} className="space-y-3.5 text-left mb-6">
+            <div>
+              <label className="text-[10px] uppercase font-bold tracking-wider text-gray-500 block mb-1">Admin Email</label>
+              <input
+                type="email"
+                placeholder="admin@lumiere.com"
+                value={directEmail}
+                onChange={(e) => setDirectEmail(e.target.value)}
+                className="w-full px-4 py-3 bg-white border border-[#E8B4B8]/35 rounded-xl text-xs text-[#2D2D2D] focus:outline-none focus:border-[#E8B4B8]/70 transition-all shadow-sm"
+                required
+              />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase font-bold tracking-wider text-gray-500 block mb-1">Master Password</label>
+              <input
+                type="password"
+                placeholder="Enter master password"
+                value={directPassword}
+                onChange={(e) => setDirectPassword(e.target.value)}
+                className="w-full px-4 py-3 bg-white border border-[#E8B4B8]/35 rounded-xl text-xs text-[#2D2D2D] focus:outline-none focus:border-[#E8B4B8]/70 transition-all shadow-sm"
+                required
+              />
+            </div>
+
+            {directError && (
+              <p className="text-[10px] text-red-500 font-semibold flex items-center gap-1">
+                <AlertCircle size={10} /> {directError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={directLoading}
+              className="w-full bg-gradient-to-r from-[#E8B4B8] to-[#D4A373] hover:opacity-95 text-white font-bold py-3.5 rounded-xl text-xs uppercase tracking-wider transition-all duration-300 shadow-md cursor-pointer flex items-center justify-center gap-2"
+            >
+              {directLoading ? (
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <span>Sign In to Admin Portal</span>
+              )}
+            </button>
+          </form>
+
+          <div className="relative flex items-center gap-4 mb-6">
+            <div className="flex-1 h-px bg-gray-200" />
+            <span className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">OR</span>
+            <div className="flex-1 h-px bg-gray-200" />
+          </div>
+
           <button
             onClick={() => signIn("google")}
-            className="w-full bg-gradient-to-r from-[#E8B4B8] to-[#D4A373] hover:opacity-95 text-white font-bold py-4 rounded-xl text-sm transition-all duration-300 shadow-md hover:shadow-lg uppercase tracking-wider cursor-pointer"
+            className="w-full bg-white hover:bg-gray-50 border border-[#E8B4B8]/40 text-[#2D2D2D] font-bold py-3.5 rounded-xl text-xs transition-all duration-300 shadow-sm uppercase tracking-wider cursor-pointer flex items-center justify-center gap-2"
           >
             Authenticate with Google
           </button>
@@ -473,6 +553,27 @@ export default function AdminDashboard() {
             </button>
           </div>
         </motion.div>
+      </div>
+    );
+  }
+
+  // Case 4: Authenticated Admin & Password Verified, loading data
+  if (loading && !data) {
+    return (
+      <div className="min-h-screen bg-[#FFF8F5] flex items-center justify-center flex-col gap-4 p-6">
+        <div className="w-12 h-12 border-2 border-[#E8B4B8]/25 border-t-[#E8B4B8] rounded-full animate-spin" />
+        <span className="text-xs uppercase tracking-widest text-[#E8B4B8] font-semibold animate-pulse">Loading Ledger Records...</span>
+        {error && (
+          <div className="mt-4 text-center max-w-md bg-white p-6 rounded-2xl border border-red-200 shadow-sm">
+            <p className="text-xs text-red-600 font-semibold mb-3">{error}</p>
+            <button 
+              onClick={fetchData} 
+              className="px-4 py-2 bg-gradient-to-r from-[#E8B4B8] to-[#D4A373] text-white text-xs font-bold rounded-xl uppercase tracking-wider hover:opacity-90 transition-all cursor-pointer"
+            >
+              Retry Loading Data
+            </button>
+          </div>
+        )}
       </div>
     );
   }

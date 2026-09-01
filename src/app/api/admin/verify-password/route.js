@@ -4,7 +4,8 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 const ADMIN_EMAILS = [
   "affankhan2533@gmail.com",
-  "mubbu0813@gmail.com"
+  "mubbu0813@gmail.com",
+  "admin@lumiere.com"
 ];
 
 async function isAdmin(session) {

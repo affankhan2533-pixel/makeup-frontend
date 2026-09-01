@@ -2,7 +2,7 @@
 
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ZoomIn, Play } from "lucide-react";
+import { X, ZoomIn, Play, Sparkles } from "lucide-react";
 import Image from "next/image";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -107,153 +107,245 @@ export default function Gallery() {
 
   return (
     <div ref={containerRef} className="min-h-screen bg-background pt-20">
-      {/* Header */}
-      <section className="bg-secondary py-20 text-center">
-        <div className="container mx-auto px-6">
-          <span className="gallery-header-item text-accent sub-tracking text-xs font-bold uppercase tracking-widest block mb-3">Portfolio</span>
-          <h1 className="gallery-header-item text-5xl md:text-7xl editorial-text text-dark mb-6">Our Masterpieces</h1>
-          <p className="gallery-header-item text-gray-500 max-w-2xl mx-auto font-light text-lg leading-relaxed">
-            Explore a curated collection of high-end bridal couture, runway editorial designs, and stunning client transformations.
-          </p>
+      {/* Refined Luxury Gallery Hero Section */}
+      <section className="bg-[#FFF8F5]/80 border-b border-[#E8B4B8]/30 py-16 md:py-24 relative overflow-hidden">
+        {/* Ambient Radial Background Glow */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_#FFF8F5_0%,_transparent_75%)] pointer-events-none" />
+
+        <div className="container mx-auto px-6 md:px-12 max-w-6xl relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            
+            {/* Left Column — Editorial Heading & Copy (7 cols) */}
+            <div className="lg:col-span-7 space-y-6">
+              <span className="gallery-header-item text-accent sub-tracking text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
+                THE LUMIÈRE PORTFOLIO
+                <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
+              </span>
+
+              <h1 className="gallery-header-item text-4xl sm:text-5xl lg:text-6xl editorial-text text-dark font-heading leading-tight">
+                Beauty, <br />
+                Captured in <br />
+                <span className="text-accent italic font-light">Every Detail.</span>
+              </h1>
+
+              <p className="gallery-header-item text-base sm:text-lg font-light text-gray-600 leading-relaxed max-w-xl">
+                Explore a curated collection of real bridal artistry, signature transformations, celebration looks, and unforgettable beauty moments created by Mubashira.
+              </p>
+
+              <div className="gallery-header-item pt-2 border-t border-[#E8B4B8]/30 inline-block">
+                <p className="text-xs font-mono font-bold text-[#A66D71] uppercase tracking-[0.2em]">
+                  REAL CLIENTS • REAL ARTISTRY • REAL MOMENTS
+                </p>
+              </div>
+            </div>
+
+            {/* Right Column — Featured Authentic Project Image (5 cols) */}
+            <div className="lg:col-span-5 relative">
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="relative group p-3 bg-white border border-[#E8B4B8]/40 shadow-xl rounded-[2px] overflow-hidden"
+              >
+                <div className="relative aspect-[4/5] rounded-[2px] overflow-hidden bg-secondary">
+                  <img
+                    src="/images/image.png"
+                    alt="Lumière Selected Bridal Artistry Portrait"
+                    className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-dark/50 via-transparent to-transparent opacity-60" />
+
+                  {/* Floating Editorial Badge */}
+                  <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-full border border-[#E8B4B8]/30 shadow-md text-center">
+                    <span className="text-[10px] font-mono font-bold tracking-[0.2em] text-dark uppercase">
+                      LUMIÈRE • SELECTED WORK • 2026
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+
+          </div>
         </div>
       </section>
 
-      {/* Filter Options */}
-      <section className="py-10 border-b border-secondary/40 sticky top-16 bg-background/80 backdrop-blur-md z-40">
-        <div className="container mx-auto px-6 flex flex-wrap justify-center gap-4">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`filter-btn magnetic-btn px-6 py-3 uppercase tracking-widest text-xs font-semibold transition-all duration-300 border ${
-                activeCategory === cat
-                  ? "bg-dark text-white border-dark"
-                  : "bg-transparent text-gray-500 hover:text-dark border-gray-200 hover:border-gray-400"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+      {/* PART 1 — Redesigned Editorial Category Navigation */}
+      <section className="py-8 md:py-12 border-b border-[#E8B4B8]/30 sticky top-16 bg-white/90 backdrop-blur-md z-40 shadow-xs">
+        <div className="container mx-auto px-6 max-w-6xl text-center space-y-4">
+          
+          <span className="text-[11px] font-mono font-bold text-accent uppercase tracking-[0.25em] flex items-center justify-center gap-2">
+            <Sparkles size={12} className="text-accent" />
+            EXPLORE BY OCCASION
+            <Sparkles size={12} className="text-accent" />
+          </span>
+
+          <div className="flex items-center justify-center gap-8 md:gap-12 overflow-x-auto no-scrollbar py-2 px-4">
+            {categories.map((cat) => {
+              const isActive = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`text-xs font-mono font-bold tracking-[0.2em] uppercase transition-colors duration-300 relative py-1.5 shrink-0 cursor-pointer ${
+                    isActive ? "text-dark" : "text-gray-400 hover:text-dark"
+                  }`}
+                >
+                  {cat}
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeGalleryCategory"
+                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-dark rounded-full"
+                      transition={{ duration: 0.25 }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
         </div>
       </section>
 
-      {/* Masonry Grid */}
-      <section className="py-16 bg-background">
-        <div className="container mx-auto px-6">
+      {/* PART 2 — Redesigned Editorial Portfolio Grid */}
+      <section className="py-16 md:py-24 bg-white min-h-[60vh]">
+        <div className="container mx-auto px-6 md:px-12 max-w-6xl">
           {filteredImages.length === 0 ? (
             <div className="text-center py-20">
-              <p className="text-gray-400 font-light text-lg">
+              <p className="text-gray-500 font-light text-base">
                 Portfolio updates in progress... Adding fresh masterpieces shortly.
               </p>
             </div>
           ) : (
             <motion.div 
               layout
-              className="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-8"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
             >
-            <AnimatePresence>
-              {filteredImages.map((img) => (
-                <motion.div
-                  key={img.id}
-                  layout
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative group overflow-hidden break-inside-avoid cursor-pointer bg-secondary rounded-sm shadow-md hover:shadow-xl transition-all duration-500 border border-secondary/20"
-                  onClick={() => setSelectedItem(img)}
-                >
-                  <div className="relative overflow-hidden w-full h-full">
-                    {img.type === "video" && (
-                      <div className="absolute top-4 left-4 z-10 px-2.5 py-1 bg-dark/70 backdrop-blur-md border border-white/10 rounded-full flex items-center gap-1.5 text-white text-[10px] uppercase tracking-widest font-semibold">
-                        <Play size={10} fill="white" className="text-white animate-pulse" />
-                        <span>Video</span>
-                      </div>
-                    )}
-                    {img.type === "video" ? (
-                      <video
-                        src={img.src}
-                        muted
-                        autoPlay
-                        loop
-                        playsInline
-                        preload="metadata"
-                        className="w-full object-cover transition-transform duration-[1000ms] ease-out group-hover:scale-105"
-                      />
-                    ) : (
-                      <img
-                        src={img.src}
-                        alt={img.title}
-                        className="w-full object-cover transition-transform duration-[1000ms] ease-out group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    )}
-                    
-                    {/* Premium Editorial Hover Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-dark/95 via-dark/40 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8">
-                      <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500 ease-out">
-                        <span className="inline-block px-3 py-1 bg-accent/90 text-white text-[10px] uppercase tracking-widest font-semibold mb-3 rounded-full">
-                          {img.category}
+              <AnimatePresence mode="popLayout">
+                {filteredImages.map((img) => (
+                  <motion.div
+                    key={img.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.3 }}
+                    className="relative group cursor-pointer bg-[#FFF8F5] border border-[#E8B4B8]/30 rounded-[2px] overflow-hidden shadow-xs hover:shadow-xl transition-all duration-500"
+                    onClick={() => setSelectedItem(img)}
+                  >
+                    <div className="relative aspect-[4/5] w-full overflow-hidden">
+                      {/* Video Badge */}
+                      {img.type === "video" && (
+                        <div className="absolute top-4 left-4 z-20 bg-dark/90 backdrop-blur-md text-white font-mono text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded-full border border-white/20 shadow-md flex items-center gap-1.5">
+                          <Play size={10} fill="white" className="text-white animate-pulse" />
+                          <span>VIDEO</span>
+                        </div>
+                      )}
+
+                      {/* Image / Video Media */}
+                      {img.type === "video" ? (
+                        <video
+                          src={img.src}
+                          muted
+                          autoPlay
+                          loop
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                      ) : (
+                        <img
+                          src={img.src}
+                          alt={img.title || "Lumière Makeup Artistry Look"}
+                          className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                          loading="lazy"
+                        />
+                      )}
+                      
+                      {/* Premium Hover Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 z-10">
+                        <span className="text-[10px] font-mono font-bold text-accent uppercase tracking-widest block mb-1">
+                          LUMIÈRE • {img.category}
                         </span>
-                        <h3 className="text-xl font-heading text-white font-medium mb-1">
+                        <h3 className="text-xl font-heading text-white mb-1">
                           {img.title}
                         </h3>
-                        <p className="text-gray-300 font-light text-xs tracking-wider">
+                        <p className="text-xs font-light text-gray-300 mb-4 line-clamp-2">
                           {img.subtitle}
                         </p>
-                      </div>
-                      
-                      <div className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white transform scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-500 delay-75">
-                        {img.type === "video" ? <Play size={18} fill="white" /> : <ZoomIn size={18} />}
+                        
+                        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-accent uppercase tracking-widest">
+                          <span>VIEW LOOK</span>
+                          <ZoomIn size={13} />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
           )}
         </div>
       </section>
 
-      {/* Lightbox */}
+      {/* Refined Accessible Lightbox Modal */}
       <AnimatePresence>
         {selectedItem && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-dark/95 flex items-center justify-center p-4 md:p-12 backdrop-blur-sm"
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-[60] bg-dark/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
             onClick={() => setSelectedItem(null)}
           >
+            {/* Close Button */}
             <button
-              className="absolute top-6 right-6 text-white hover:text-accent transition-colors z-50 p-2 bg-white/5 rounded-full hover:bg-white/10"
+              aria-label="Close Lightbox Modal"
+              className="absolute top-6 right-6 text-white hover:text-accent transition-colors z-50 p-2.5 bg-white/10 rounded-full hover:bg-white/20 cursor-pointer"
               onClick={() => setSelectedItem(null)}
             >
-              <X size={32} />
+              <X size={24} />
             </button>
+
+            {/* Modal Dialog Content */}
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-5xl h-full flex items-center justify-center"
+              transition={{ duration: 0.25 }}
+              className="relative w-full max-w-4xl max-h-[90vh] flex flex-col items-center justify-center"
               onClick={(e) => e.stopPropagation()}
             >
-              {selectedItem.type === "video" ? (
-                <video
-                  src={selectedItem.src}
-                  controls
-                  autoPlay
-                  className="max-w-full max-h-[85vh] object-contain shadow-2xl rounded-sm border border-white/10"
-                />
-              ) : (
-                <img
-                  src={selectedItem.src}
-                  alt={selectedItem.title || "Selected full screen view"}
-                  className="max-w-full max-h-[85vh] object-contain shadow-2xl rounded-sm border border-white/10"
-                />
-              )}
+              <div className="relative w-full max-h-[75vh] flex items-center justify-center overflow-hidden rounded-[2px] bg-black/40 border border-white/15">
+                {selectedItem.type === "video" ? (
+                  <video
+                    src={selectedItem.src}
+                    controls
+                    autoPlay
+                    className="max-w-full max-h-[75vh] object-contain shadow-2xl"
+                  />
+                ) : (
+                  <img
+                    src={selectedItem.src}
+                    alt={selectedItem.title || "Lumière Portfolio High-Resolution View"}
+                    className="max-w-full max-h-[75vh] object-contain shadow-2xl"
+                  />
+                )}
+              </div>
+
+              {/* Modal Caption Info */}
+              <div className="w-full text-center pt-4 space-y-1">
+                <span className="text-[10px] font-mono font-bold text-accent uppercase tracking-widest block">
+                  {selectedItem.category} ARTISTRY
+                </span>
+                <h3 className="text-xl sm:text-2xl font-heading text-white">
+                  {selectedItem.title}
+                </h3>
+                <p className="text-xs sm:text-sm font-light text-gray-300 max-w-lg mx-auto">
+                  {selectedItem.subtitle}
+                </p>
+              </div>
             </motion.div>
           </motion.div>
         )}
