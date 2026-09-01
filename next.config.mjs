@@ -6,13 +6,17 @@ const __dirname = path.dirname(__filename);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
-  turbopack: {
-    root: path.resolve(__dirname, ".."),
-  },
   reactCompiler: true,
   async rewrites() {
-    const backendUrl = process.env.BACKEND_URL || "http://localhost:5000";
+    let rawBackendUrl = process.env.BACKEND_URL ? process.env.BACKEND_URL.trim() : "";
+    if (!rawBackendUrl || rawBackendUrl === "undefined") {
+      rawBackendUrl = "http://localhost:5000";
+    }
+    if (!rawBackendUrl.startsWith("http://") && !rawBackendUrl.startsWith("https://")) {
+      rawBackendUrl = `https://${rawBackendUrl}`;
+    }
+    const backendUrl = rawBackendUrl.replace(/\/$/, "");
+
     return [
       {
         source: "/api/book",
@@ -38,5 +42,5 @@ const nextConfig = {
   },
 };
 
-
 export default nextConfig;
+

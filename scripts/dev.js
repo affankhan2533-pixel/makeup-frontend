@@ -1,7 +1,25 @@
 const { spawn, execSync } = require("child_process");
 const path = require("path");
+const net = require("net");
 
-// Function to kill process listening on a given port
+function isPortInUse(port) {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+    server.once("error", (err) => {
+      if (err.code === "EADDRINUSE") {
+        resolve(true);
+      } else {
+        resolve(false);
+      }
+    });
+    server.once("listening", () => {
+      server.close();
+      resolve(false);
+    });
+    server.listen(port);
+  });
+}
+
 function clearPort(port) {
   try {
     let pid;
@@ -32,45 +50,50 @@ function clearPort(port) {
         }
         console.log(`✅ [Cleanup] Port ${port} cleared.`);
       }
-    } else {
-      console.log(`📡 [Cleanup] Port ${port} is clear.`);
     }
   } catch (error) {
-    console.log(`📡 [Cleanup] Port ${port} check skipped.`);
+    // Port clear skipped
   }
 }
 
-// 1. Clean up ports 3000 and 5000 to prevent EADDRINUSE errors
-clearPort(3000);
-clearPort(5000);
+async function startDev() {
+  clearPort(3000);
 
-// 2. Spawn Express backend server (from ../server/server.js)
-const backendPath = path.resolve(__dirname, "../../server/server.js");
-console.log(`🚀 Starting Express backend server... (${backendPath})`);
+  const port5000InUse = await isPortInUse(5000);
+  let backend = null;
 
-const backend = spawn("node", [backendPath], {
-  stdio: "inherit",
-  shell: false,
-});
+  if (port5000InUse) {
+    console.log("📡 Express backend server is already running on port 5000.");
+  } else {
+    const backendPath = path.resolve(__dirname, "../../server/server.js");
+    console.log(`🚀 Starting Express backend server... (${backendPath})`);
+    backend = spawn("node", [backendPath], {
+      stdio: "inherit",
+      shell: false,
+    });
 
-backend.on("error", (err) => {
-  console.error("❌ Backend server failed to start:", err.message);
-});
+    backend.on("error", (err) => {
+      console.error("❌ Backend server failed to start:", err.message);
+    });
+  }
 
-// 3. Spawn Next.js development server
-console.log("🚀 Starting Next.js development server on port 3000...");
-const nextDev = spawn("node", ["node_modules/next/dist/bin/next", "dev"], {
-  stdio: "inherit",
-  shell: true,
-});
+  console.log("🚀 Starting Next.js development server on port 3000 (Webpack mode)...");
+  const nextDev = spawn("node", ["node_modules/next/dist/bin/next", "dev", "--webpack"], {
+    stdio: "inherit",
+    shell: true,
+  });
 
-nextDev.on("close", (code) => {
-  backend.kill();
-  process.exit(code);
-});
+  nextDev.on("close", (code) => {
+    if (backend) backend.kill();
+    process.exit(code);
+  });
 
-process.on("SIGINT", () => {
-  backend.kill();
-  nextDev.kill();
-  process.exit(0);
-});
+  process.on("SIGINT", () => {
+    if (backend) backend.kill();
+    nextDev.kill();
+    process.exit(0);
+  });
+}
+
+startDev();
+
