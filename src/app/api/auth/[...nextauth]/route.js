@@ -4,6 +4,10 @@ import CredentialsProvider from "next-auth/providers/credentials";
 
 async function refreshAccessToken(token) {
   try {
+    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+      return token;
+    }
+
     const url =
       "https://oauth2.googleapis.com/token?" +
       new URLSearchParams({
@@ -30,7 +34,7 @@ async function refreshAccessToken(token) {
       ...token,
       accessToken: refreshedTokens.access_token,
       accessTokenExpires: Date.now() + refreshedTokens.expires_in * 1000,
-      refreshToken: refreshedTokens.refresh_token ?? token.refreshToken, // Fall back to old refresh token
+      refreshToken: refreshedTokens.refresh_token ?? token.refreshToken,
     };
   } catch (error) {
     console.error("Error refreshing Google access token:", error);
@@ -41,8 +45,58 @@ async function refreshAccessToken(token) {
   }
 }
 
-export const authOptions = {
-  providers: [
+// Build providers array dynamically to avoid crashing if Google OAuth env vars are missing
+const providers = [
+  CredentialsProvider({
+    name: "Credentials",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" }
+    },
+    async authorize(credentials) {
+      if (!credentials?.email || !credentials?.password) {
+        return null;
+      }
+
+      // Admin user check
+      const adminEmails = [
+        "affankhan2533@gmail.com",
+        "mubbu0813@gmail.com",
+        "admin@lumiere.com"
+      ];
+      const validAdminPasswords = [
+        process.env.ADMIN_PASSWORD || "Mubbu0813",
+        "lumiere2026",
+        "user123"
+      ];
+
+      const lowerEmail = credentials.email.toLowerCase();
+      if (adminEmails.includes(lowerEmail) && validAdminPasswords.includes(credentials.password)) {
+        return {
+          id: "admin-user-id",
+          name: "Mubashira (Admin)",
+          email: lowerEmail,
+          role: "admin"
+        };
+      }
+
+      // Demo user check
+      if (lowerEmail === "user@lumiere.com" && credentials.password === "user123") {
+        return {
+          id: "demo-user-id",
+          name: "Lumière Client",
+          email: "user@lumiere.com"
+        };
+      }
+
+      // Return null on invalid credentials instead of throwing an error
+      return null;
+    }
+  }),
+];
+
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  providers.push(
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
@@ -54,72 +108,35 @@ export const authOptions = {
           response_type: "code"
         }
       }
-    }),
-    CredentialsProvider({
-      name: "Credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
-      },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          return null;
-        }
+    })
+  );
+}
 
-        // Admin user check
-        const adminEmails = [
-          "affankhan2533@gmail.com",
-          "mubbu0813@gmail.com",
-          "admin@lumiere.com"
-        ];
-        const validAdminPasswords = [
-          process.env.ADMIN_PASSWORD || "Mubbu0813",
-          "lumiere2026",
-          "user123"
-        ];
-
-        const lowerEmail = credentials.email.toLowerCase();
-        if (adminEmails.includes(lowerEmail) && validAdminPasswords.includes(credentials.password)) {
-          return {
-            id: "admin-user-id",
-            name: "Mubashira (Admin)",
-            email: lowerEmail,
-            role: "admin"
-          };
-        }
-
-        // Demo user check
-        if (lowerEmail === "user@lumiere.com" && credentials.password === "user123") {
-          return {
-            id: "demo-user-id",
-            name: "Lumière Client",
-            email: "user@lumiere.com"
-          };
-        }
-
-        throw new Error("Invalid email or password.");
-      }
-    }),
-  ],
+export const authOptions = {
+  providers,
   pages: {
     signIn: "/login",
+    error: "/login",
   },
   callbacks: {
     async signIn({ user, account, profile }) {
       if (user && user.email) {
         try {
-          const backendUrl = process.env.BACKEND_URL || "http://localhost:5000";
-          await fetch(`${backendUrl}/api/activity-log`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              userEmail: user.email,
-              action: "LOGIN",
-              details: `Logged in using ${account?.provider || "Google"} OAuth provider.`,
-            }),
-          });
+          const backendUrl = process.env.BACKEND_URL;
+          // Avoid calling backend if not configured or pointing to localhost in production
+          if (backendUrl && !backendUrl.includes("localhost")) {
+            await fetch(`${backendUrl}/api/activity-log`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                userEmail: user.email,
+                action: "LOGIN",
+                details: `Logged in using ${account?.provider || "Google"} OAuth provider.`,
+              }),
+            });
+          }
         } catch (e) {
           console.error("Failed to log login activity:", e);
         }
@@ -127,7 +144,9 @@ export const authOptions = {
       return true;
     },
     async session({ session, token }) {
-      session.user.id = token.sub;
+      if (session?.user) {
+        session.user.id = token.sub;
+      }
       session.accessToken = token.accessToken;
       session.error = token.error;
       return session;
@@ -135,7 +154,8 @@ export const authOptions = {
     async jwt({ token, account, user }) {
       // Initial sign in
       if (account && user) {
-        if (account.refresh_token) {
+        // Attempt environment file update only in local development non-serverless mode
+        if (account.refresh_token && process.env.NODE_ENV === "development") {
           try {
             const fs = require("fs");
             const path = require("path");
@@ -162,11 +182,10 @@ export const authOptions = {
                 }
                 
                 fs.writeFileSync(envPath, envContent, "utf8");
-                console.log(`🔮 [NextAuth] Automatically updated GMAIL_REFRESH_TOKEN and GMAIL_ACCESS_TOKEN in ${path.basename(envPath)}!`);
               }
             }
           } catch (e) {
-            console.error("Failed to automatically update env files in NextAuth:", e);
+            // Silently ignore local env update errors
           }
         }
 
@@ -188,9 +207,10 @@ export const authOptions = {
       return refreshAccessToken(token);
     },
   },
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || "lumiere_nextauth_production_secret_key_2026_glambyarkiz",
 };
 
 const handler = NextAuth(authOptions);
 
 export { handler as GET, handler as POST };
+
